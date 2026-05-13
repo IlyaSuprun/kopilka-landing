@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kopilka — landing page
 
-## Getting Started
+Маркетинговая посадочная страница для [@kopilka_bot](https://t.me/kopilka_bot) — Telegram-бота для учёта финансов экспатов.
 
-First, run the development server:
+**Production:** https://kopilka.chat (после подключения домена в Vercel)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Стек
+
+- Next.js 16 App Router + React 19
+- TypeScript strict
+- Tailwind CSS v4 (CSS-first config через `@theme`)
+- Inter (next/font/google, subsets: latin + cyrillic)
+- Vercel + Cloudflare DNS
+
+## Структура
+
+```
+app/
+  layout.tsx            — root layout, metadata, schema.org
+  page.tsx              — главная (склейка секций + A/B hero)
+  globals.css           — design tokens
+  sitemap.ts            — /sitemap.xml
+  robots.ts             — /robots.txt
+  icon.tsx              — favicon 64×64
+  apple-icon.tsx        — 180×180
+  opengraph-image.tsx   — /opengraph-image (1200×630)
+  not-found.tsx         — кастомная 404
+
+components/
+  Button.tsx · Card.tsx · Section.tsx · Badge.tsx
+  sections/
+    Header · Hero · Problem · Features · HowItWorks
+    SocialProof · Pricing · FAQ · FinalCTA · Footer
+
+lib/
+  bot.ts                — константы (бот-username, deeplinks, SITE_URL)
+  ab-test.ts            — A/B hero (читает cookie из proxy)
+
+proxy.ts                — выставляет cookie A/B-варианта (50/50)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Локальный запуск
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+http://localhost:3000
 
-## Learn More
+## A/B-тест hero
 
-To learn more about Next.js, take a look at the following resources:
+Два варианта заголовка: `baseline` и `no_excel`. Cookie `kopilka_hero_variant` (1 год) задаётся proxy при первом запросе. Атрибут `data-hero-variant` на `<section>` помогает аналитике различить варианты в DOM.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Источник копи — [`docs/business/key-messages.md`](https://github.com/IlyaSuprun/finbot-docs/blob/main/docs/business/key-messages.md) §B (5 hero-вариантов).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Деплой
 
-## Deploy on Vercel
+Push в `main` → Vercel auto-deploy. Превью-деплои для каждого PR.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Чек-лист запуска
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`docs/business/landing-checklist.md` в основном репо `finbot-docs`.
